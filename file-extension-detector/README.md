@@ -49,3 +49,24 @@ This n8n workflow automatically detects potentially malicious files by analyzing
 # Replace YOUR-WEBHOOK-URL with your actual webhook URL
 curl "YOUR-WEBHOOK-URL?filename=test.exe"
 # Or visit in browser: http://localhost:5678/webhook/your-id?filename=test.exe
+```
+
+### Example Outputs
+
+**Unsafe File:**
+```json
+{
+  "verdict": "🚨 SUSPICIOUS FILE",
+  "reason": "Double extension detected",
+  "filename": "invoice.pdf.exe"
+}
+```
+
+**Safe File:**
+```json
+{
+  "verdict": "✅ SAFE FILE",
+  "filename": "document.pdf",
+  "extension": "pdf"
+}
+```
