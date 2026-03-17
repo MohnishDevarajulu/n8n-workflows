@@ -1,0 +1,262 @@
+{
+  "name": "FileExtensionDetector",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "e169146f-a208-4787-acd6-514ad4aa2f8b",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "37ca84cc-6d34-48d1-9ee2-6f1c23ef8ba8",
+      "name": "Webhook",
+      "webhookId": "e169146f-a208-4787-acd6-514ad4aa2f8b"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e6f24ca0-903c-4593-960d-7f2f40d9bdb3",
+              "name": "filename",
+              "value": "={{ $json.query.filename }}",
+              "type": "string"
+            },
+            {
+              "id": "f7575a00-54b6-4739-b211-6fad2e1d506f",
+              "name": "extension",
+              "value": "={{ $json.query.filename.split('.').pop() }}",
+              "type": "string"
+            },
+            {
+              "id": "e4fa244a-67ca-49ea-a980-47ba1d949a6b",
+              "name": "has_double_extension",
+              "value": "={{ $json.query.filename.match(/\\.[a-zA-Z0-9]+\\.[a-zA-Z0-9]+$/) ? true : false }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "4c12e042-98f5-455a-9e5a-911745f18851",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f4991233-f3cc-4e41-b797-e968795c1cef",
+              "leftValue": "={{ $json.has_double_extension }}",
+              "rightValue": "True",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "70633595-41de-49cc-bcd9-539e52dacdc3",
+              "leftValue": "={{ $json.extension.toLowerCase() }}",
+              "rightValue": "\"exe\"",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "d1f4d166-770c-4b4d-84b2-d3959d9d8aca",
+              "leftValue": "={{ $json.extension.toLowerCase() }}",
+              "rightValue": "\"scr\"",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "b6ece4fa-3312-4e46-acfa-434817bf0129",
+              "leftValue": "={{ $json.extension.toLowerCase() }}",
+              "rightValue": "bat",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "a02824d5-c63f-4caa-8fdd-2aae25023f72",
+              "leftValue": "={{ $json.extension.toLowerCase() }}",
+              "rightValue": "ps1",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "a5589be7-8706-48ed-a716-66e574e95d71",
+              "leftValue": "={{ $json.extension.toLowerCase() }}",
+              "rightValue": "jar",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "274a1323-c456-47de-b501-8e7564024d01",
+              "leftValue": "={{ $json.extension.toLowerCase() }}",
+              "rightValue": "js",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        416,
+        0
+      ],
+      "id": "2fafa37b-ef1b-4cc6-a695-f23f05a528f6",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5147b968-b97f-41d5-bbbc-a1ceb6255feb",
+              "name": "verdict",
+              "value": "suspicious file",
+              "type": "string"
+            },
+            {
+              "id": "fa8a5f5e-809b-4640-b2ec-fa3ba8be7bf0",
+              "name": "reason",
+              "value": "={{ $json.has_double_extension ? \"Double extension\" : \"Executable file: \" + $json.extension }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        624,
+        -96
+      ],
+      "id": "d79f5cba-8e47-4296-89c1-062b42bcfd5c",
+      "name": "Suspicious"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "652b28e7-fd3e-4255-bf88-546d17facaf1",
+              "name": "verdict",
+              "value": "SAFE file",
+              "type": "string"
+            },
+            {
+              "id": "2a93b4d0-f8b3-423e-a419-f3d18b5d657c",
+              "name": "Reason",
+              "value": "={{ $json.extension }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        624,
+        96
+      ],
+      "id": "7d32a632-b177-4aa5-8a41-44dacedfd670",
+      "name": "safe"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Suspicious",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "safe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "bae87c1a-67fc-4d61-8dc0-7e75bee53a6e",
+  "meta": {
+    "instanceId": "7350e9e772514f9648dd0d8732982498d4f62a574b1105a4380a60f896881c47"
+  },
+  "id": "tLOOF4Ri0GBC3cKB",
+  "tags": []
+}
